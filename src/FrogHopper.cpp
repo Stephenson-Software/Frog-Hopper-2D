@@ -26,6 +26,11 @@ EM_ASYNC_JS(void, waitForNextFrame, (), {
 EM_JS(void, arcadeSubmitScore, (const char* board, double value), {
 	try { if (window.ArcadeScores) window.ArcadeScores.submit(UTF8ToString(board), value); } catch (e) {}
 });
+// Shows the crossing time and the player's best under the game; web/shell.html keeps the best
+// in the browser, signed in or not.
+EM_JS(void, showCrossing, (double seconds), {
+	try { if (window.crossingDone) window.crossingDone(seconds); } catch (e) {}
+});
 EM_JS(void, arcadeUnlock, (const char* achievement), {
 	try { if (window.ArcadeScores) window.ArcadeScores.unlock(UTF8ToString(achievement)); } catch (e) {}
 });
@@ -190,12 +195,14 @@ void FrogHopper::resetCrossing() {
 }
 
 // reports a crossing to the "fastest-crossing" leaderboard and unlocks "first-win" on the
-// first one and "under-five" for one under five seconds (browser build only)
+// first one and "under-five" for one under five seconds, and shows it with the player's best
+// (browser build only)
 void FrogHopper::reportCrossing() {
 	double seconds = crossingSeconds();
 	crossings++;
 #ifdef __EMSCRIPTEN__
 	arcadeSubmitScore("fastest-crossing", seconds);
+	showCrossing(seconds);
 	if (crossings == 1) {
 		arcadeUnlock("first-win");
 	}
