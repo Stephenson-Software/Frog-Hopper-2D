@@ -18,6 +18,8 @@
   #canvas { display: block; width: 100% !important; height: auto !important;
     aspect-ratio: 1000 / 750; margin: 0 auto; background: #000; outline: none; touch-action: none; }
   #status { color: var(--muted); margin: 8px 0; min-height: 1.2em; }
+  #times { margin: 8px 0; min-height: 1.2em; }
+  #times b { font-variant-numeric: tabular-nums; }
   #dpad { display: none; margin: 12px auto 0; width: 210px; grid-template-columns: repeat(3, 70px);
     grid-template-rows: repeat(3, 70px); gap: 0; user-select: none; -webkit-user-select: none; }
   #dpad button { font-size: 1.6rem; border: 0; border-radius: 14px; margin: 3px; background: var(--pad);
@@ -37,6 +39,7 @@
   <p class="hint"><span class="keys-hint">Hold the arrow keys to hop the frog across the traffic to the top.</span><span class="touch-hint">Hold the arrows below to hop the frog across the traffic to the top.</span> Any key (or arrow) leaves the win/lose screen.</p>
   <canvas id="canvas" width="1000" height="750" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
   <div id="status">Loading…</div>
+  <div id="times" aria-live="polite"></div>
   <div id="dpad" aria-label="On-screen arrow keys">
     <button class="up" data-key="ArrowUp" data-code="38" aria-label="Up">▲</button>
     <button class="left" data-key="ArrowLeft" data-code="37" aria-label="Left">◀</button>
@@ -95,6 +98,28 @@
 </script>
 <!-- high scores (arcade-social); vendored from Stephenson-Software/arcade-social clients/js -->
 <script src="arcade-scores.js"></script>
+<script>
+  // The player's best crossing, kept in this browser with no sign-in and never sent anywhere.
+  // src/FrogHopper.cpp calls crossingDone with the time of each crossing, in seconds.
+  (function () {
+    var BOARD = 'fastest-crossing', scores = window.ArcadeScores, el = document.getElementById('times');
+    function show(parts) {
+      el.textContent = '';
+      parts.forEach(function (p) {
+        if (typeof p == 'string') { el.append(p); return; }
+        el.appendChild(document.createElement('b')).textContent = p.toFixed(2) + ' s';
+      });
+    }
+    var best = scores ? scores.personalBest(BOARD) : null;
+    if (best !== null) show(['Your best crossing: ', best]);
+    window.crossingDone = function (seconds) {
+      var kept = scores ? scores.keepBest(BOARD, seconds, 'asc') : null;
+      if (!kept) show(['This crossing: ', seconds]);
+      else if (kept.improved) show(['This crossing: ', seconds, ', your best yet!']);
+      else show(['This crossing: ', seconds, '. Your best: ', kept.best]);
+    };
+  })();
+</script>
 {{{ SCRIPT }}}
 </body>
 </html>
