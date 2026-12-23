@@ -34,6 +34,10 @@ EM_JS(void, showCrossing, (double seconds), {
 EM_JS(void, arcadeUnlock, (const char* achievement), {
 	try { if (window.ArcadeScores) window.ArcadeScores.unlock(UTF8ToString(achievement)); } catch (e) {}
 });
+// Tells the page how far a player got; arcade counts it without saying who.
+EM_JS(void, arcadeReached, (const char* milestone), {
+	try { if (window.ArcadeScores) window.ArcadeScores.reached(UTF8ToString(milestone)); } catch (e) {}
+});
 #endif
 
 FrogHopper::FrogHopper() {
@@ -228,6 +232,13 @@ void FrogHopper::gameScreen() {
 		int lastFrogY = frog.ypos;
 		frog.move(SCREEN_WIDTH, SCREEN_HEIGHT);
 		countCrossingFrame(frog.xpos != lastFrogX || frog.ypos != lastFrogY);
+#ifdef __EMSCRIPTEN__
+		// once per visit: the frog is past both lower lanes, on the middle strip or higher
+		if (!halfwayReached && frog.ypos <= HALFWAY_Y) {
+			halfwayReached = true;
+			arcadeReached("halfway");
+		}
+#endif
 
 		// if collided with a car, unless the window was closed this frame
 		if (running && (checkCollision(frog.collider, bottomCarLeft.collider) ||
