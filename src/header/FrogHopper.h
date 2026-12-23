@@ -38,6 +38,10 @@ class FrogHopper {
         int crossingFrames = 0;
         // crossings completed since the game started
         int crossings = 0;
+        // whether the browser build has announced the "halfway" milestone
+        bool halfwayReached = false;
+        // the frog's highest y position that is clear of both lower lanes
+        const int HALFWAY_Y = 375;
         const int FRAMES_PER_SECOND = 60;
         const double QUICK_CROSSING_SECONDS = 5.0;
 
