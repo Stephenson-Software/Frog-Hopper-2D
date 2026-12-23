@@ -199,7 +199,7 @@ jobs:
       - name: Install the MinGW-w64 toolchain and SDL2
         run: |
           pacman -S --noconfirm --needed mingw-w64-x86_64-gcc mingw-w64-x86_64-pkgconf \
-            mingw-w64-x86_64-SDL2 mingw-w64-x86_64-SDL2_image
+            mingw-w64-x86_64-SDL2 mingw-w64-x86_64-sdl2-image
 
       # The Makefile's command, with MinGW's SDL2main and libgcc/libstdc++
       # linked in statically, so the download needs no MinGW runtime DLL.
