@@ -49,7 +49,7 @@ Play then picks up where it stopped: the frog goes back to the bottom of the scr
 
 ## Downloads
 
-Each [release](https://github.com/Stephenson-Software/Frog-Hopper-2D/releases) from `v1.1.0` on carries a Windows x64 zip and a Linux x64 tarball, each with a `.sha256`. The Linux build needs the system's SDL2 and SDL2_image (`sudo apt-get install libsdl2-2.0-0 libsdl2-image-2.0-0`); the Windows zip carries its DLLs. How releases are made: [docs/RELEASING.md](docs/RELEASING.md).
+Each [release](https://github.com/Stephenson-Software/Frog-Hopper-2D/releases) from `v1.1.0` on carries a Windows x64 zip and a Linux x64 tarball, each with a `.sha256`. The Linux build needs the system's SDL2 and SDL2_image (`sudo apt-get install libsdl2-2.0-0 libsdl2-image-2.0-0`); the Windows zip carries its DLLs and needs 64-bit Windows 10 or later. How releases are made: [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Play in your browser
 
