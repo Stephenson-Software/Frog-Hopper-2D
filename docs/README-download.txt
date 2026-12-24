@@ -8,7 +8,7 @@ screen, release any key to play again; close the window to quit.
 Running it
 ----------
 
-Windows x64: run frogHopper.exe. The SDL2 DLLs it needs are in the same
+Windows x64 (Windows 10 or later): run frogHopper.exe. The SDL2 DLLs it needs are in the same
 folder.
 
 Linux x64: run ./frogHopper_executable. It needs SDL2 and SDL2_image, which

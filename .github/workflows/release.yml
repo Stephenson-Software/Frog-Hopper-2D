@@ -183,7 +183,7 @@ jobs:
     runs-on: windows-2022
     env:
       VERSION: ${{ needs.meta.outputs.version }}
-      MSYSTEM: MINGW64
+      MSYSTEM: UCRT64
       CHERE_INVOKING: "1"
     defaults:
       run:
@@ -198,8 +198,8 @@ jobs:
 
       - name: Install the MinGW-w64 toolchain and SDL2
         run: |
-          pacman -S --noconfirm --needed mingw-w64-x86_64-gcc mingw-w64-x86_64-pkgconf \
-            mingw-w64-x86_64-SDL2 mingw-w64-x86_64-sdl2-image
+          pacman -S --noconfirm --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-pkgconf \
+            mingw-w64-ucrt-x86_64-sdl2-compat mingw-w64-ucrt-x86_64-sdl2-image
 
       # The Makefile's command, with MinGW's SDL2main and libgcc/libstdc++
       # linked in statically, so the download needs no MinGW runtime DLL.
@@ -211,7 +211,9 @@ jobs:
             -o frogHopper.exe
 
       # SDL2, SDL2_image and the image libraries it loads are shipped next to
-      # the executable: every DLL it needs from /mingw64/bin, found with ldd.
+      # the executable: every DLL it needs from /ucrt64/bin, found with ldd.
+      # MSYS2's SDL2 is sdl2-compat, which loads SDL3.dll at run time instead of
+      # importing it, so ldd does not list it: add it and its own imports.
       - name: Assemble the package
         run: |
           dir="dist/FrogHopper2D-$VERSION-win-x64"
@@ -222,10 +224,11 @@ jobs:
           cp LICENSE "$dir/LICENSE.txt"
           cp docs/README-download.txt "$dir/README.txt"
           ldd "$dir/frogHopper.exe"
-          ldd "$dir/frogHopper.exe" | awk '$3 ~ /^\/mingw64\/bin\// {print $3}' | sort -u | xargs -r -I{} cp {} "$dir/"
+          cp /ucrt64/bin/SDL3.dll "$dir/"
+          ldd "$dir/frogHopper.exe" /ucrt64/bin/SDL3.dll | awk '$3 ~ /^\/ucrt64\/bin\// {print $3}' | sort -u | xargs -r -I{} cp {} "$dir/"
           # SDL2_image opens its format libraries on demand; ship the PNG one's
           # chain too (the game's assets are PNGs).
-          for dll in /mingw64/bin/libpng16-16.dll /mingw64/bin/zlib1.dll; do
+          for dll in /ucrt64/bin/libpng16-16.dll /ucrt64/bin/zlib1.dll; do
             [ -f "$dll" ] && cp -n "$dll" "$dir/"
           done
           ls -l "$dir"
@@ -245,6 +248,10 @@ jobs:
           Start-Sleep -Seconds 10
           Get-Content "$env:RUNNER_TEMP\stderr.txt" -ErrorAction SilentlyContinue
           if ($p.HasExited) { Write-Error "frogHopper.exe exited with $($p.ExitCode) instead of running until stopped."; exit 1 }
+          # A library that can't be loaded shows an error box, which also keeps the process
+          # running: SDL2.dll (sdl2-compat) must have loaded SDL3.dll, and from the package.
+          $sdl3 = (Get-Process -Id $p.Id).Modules | Where-Object { $_.ModuleName -eq "SDL3.dll" }
+          if (-not $sdl3 -or -not $sdl3.FileName.StartsWith((Resolve-Path $dir).Path)) { Write-Error "SDL3.dll was not loaded from the package: '$($sdl3.FileName)'"; exit 1 }
           Stop-Process -Id $p.Id -Force
 
       - name: Archive
